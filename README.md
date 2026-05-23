@@ -76,6 +76,12 @@ http://localhost:3001/local.html
 
 Main local product. Camera, mic, auto-listen, brain, speech, and expressions.
 
+On Vercel, this same app is served from:
+
+```text
+/
+```
+
 ```text
 http://localhost:3001/bot.html
 ```
