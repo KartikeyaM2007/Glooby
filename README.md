@@ -1,5 +1,8 @@
 # Glooby
 
+## live : https://glooby-mu.vercel.app/
+
+
 Glooby is a local AI meeting-bot prototype: a paperclip-style assistant that watches/listens through the browser, thinks with Groq, chooses an expression, speaks back, and animates like a live meeting participant.
 
 The current build is focused on the **free local browser experience**. Daily/Teams-style meeting integration can be added later, but the usable product surface today is the local camera/mic lab.
