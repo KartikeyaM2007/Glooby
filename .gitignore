@@ -1,0 +1,14 @@
+node_modules/
+.env
+.env.*
+!.env.example
+*.log
+video_frames/
+*.tmp
+.DS_Store
+Thumbs.db
+bot_*.png
+raw_glooby_preview.png
+fixed_glooby_preview.png
+local_*_preview.png
+local_completed_preview.png

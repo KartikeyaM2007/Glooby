@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Glooby Operator</title>
+    <style>
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        min-height: 100vh;
+        background: #121419;
+        color: #f4f0e7;
+        font-family: Arial, Helvetica, sans-serif;
+      }
+      main {
+        width: min(1120px, calc(100vw - 32px));
+        margin: 0 auto;
+        padding: 24px 0 40px;
+      }
+      h1 { margin: 0 0 16px; font-size: 24px; letter-spacing: 0; }
+      .grid {
+        display: grid;
+        grid-template-columns: 1fr 360px;
+        gap: 18px;
+      }
+      iframe {
+        width: 100%;
+        aspect-ratio: 16 / 9;
+        border: 1px solid #39404a;
+        border-radius: 8px;
+        background: #f8f6ee;
+      }
+      section {
+        border: 1px solid #39404a;
+        border-radius: 8px;
+        padding: 14px;
+        background: #191d24;
+      }
+      .buttons {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+      }
+      button {
+        border: 1px solid #4f7f4a;
+        border-radius: 6px;
+        padding: 9px 10px;
+        background: #223024;
+        color: #ecffe9;
+        cursor: pointer;
+        font-weight: 700;
+      }
+      button:hover { background: #2e4530; }
+      textarea {
+        width: 100%;
+        min-height: 110px;
+        margin: 12px 0 8px;
+        border-radius: 6px;
+        border: 1px solid #39404a;
+        background: #0f1116;
+        color: #f4f0e7;
+        padding: 10px;
+        resize: vertical;
+      }
+      .status {
+        margin-top: 12px;
+        color: #b6bdc8;
+        font: 12px Consolas, monospace;
+        white-space: pre-wrap;
+      }
+      @media (max-width: 860px) {
+        .grid { grid-template-columns: 1fr; }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Glooby Operator</h1>
+      <div class="grid">
+        <iframe src="/bot.html" title="Glooby preview"></iframe>
+        <section>
+          <div class="buttons" id="buttons"></div>
+          <textarea id="prompt">Wait, do I still have a job?</textarea>
+          <button id="demo">Send Demo Response</button>
+          <button id="speak">Speak Text</button>
+          <button id="mic">Mic Demo</button>
+          <pre class="status" id="status">Ready.</pre>
+        </section>
+      </div>
+    </main>
+    <script>
+      const animations = ['idle', 'talking', 'scream', 'smug', 'confused', 'magnify', 'chart', 'notepad', 'book', 'star', 'sleep', 'santa_hat', 'wave'];
+      const buttons = document.getElementById('buttons');
+      const status = document.getElementById('status');
+
+      function setStatus(value) {
+        status.textContent = typeof value === 'string' ? value : JSON.stringify(value, null, 2);
+      }
+
+      async function post(url, body = {}) {
+        const res = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(body)
+        });
+        const json = await res.json();
+        setStatus(json);
+        return json;
+      }
+
+      animations.forEach((animation) => {
+        const button = document.createElement('button');
+        button.textContent = animation.replace('_', ' ');
+        button.onclick = () => {
+          const frame = document.querySelector('iframe');
+          frame.contentWindow.gloobySpike?.setAnimation?.(animation);
+          post('/api/animation', { animation }).catch(() => {});
+        };
+        buttons.appendChild(button);
+      });
+
+      document.getElementById('demo').onclick = () => {
+        post('/api/demo-response', { text: document.getElementById('prompt').value });
+      };
+      document.getElementById('speak').onclick = () => {
+        const frame = document.querySelector('iframe');
+        const text = document.getElementById('prompt').value || 'Glooby is online.';
+        frame.contentWindow.gloobySpike?.speakText?.(text);
+        post('/api/speak', { text }).catch(() => {});
+      };
+      document.getElementById('mic').onclick = () => {
+        const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+        if (!SpeechRecognition) {
+          setStatus('Speech recognition is not available in this browser. Type into the box instead.');
+          return;
+        }
+        const recognition = new SpeechRecognition();
+        recognition.lang = 'en-US';
+        recognition.interimResults = false;
+        recognition.maxAlternatives = 1;
+        recognition.onstart = () => setStatus('Listening...');
+        recognition.onerror = (event) => setStatus(`Mic error: ${event.error}`);
+        recognition.onresult = (event) => {
+          const text = event.results[0][0].transcript;
+          document.getElementById('prompt').value = text;
+          post('/api/demo-response', { text });
+        };
+        recognition.start();
+      };
+    </script>
+  </body>
+</html>

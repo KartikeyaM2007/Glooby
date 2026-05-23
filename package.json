@@ -1,0 +1,29 @@
+{
+  "name": "glooby",
+  "version": "0.1.0",
+  "description": "Local AI paperclip meeting assistant prototype with camera, speech, Groq brain, and animated expressions.",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node animator/server.js",
+    "bot": "node animator/server.js --bot",
+    "dev": "node animator/server.js",
+    "test": "npm run test:canvas",
+    "test:canvas": "node scripts/test_canvas_smoke.js"
+  },
+  "keywords": [
+    "ai",
+    "assistant",
+    "tts",
+    "animation",
+    "groq",
+    "paperclip"
+  ],
+  "license": "MIT",
+  "dependencies": {
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "puppeteer": "^24.1.1"
+  },
+  "devDependencies": {}
+}

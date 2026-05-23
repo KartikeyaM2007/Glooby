@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Glooby Local Lab</title>
+    <style>
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        min-height: 100vh;
+        background: #111318;
+        color: #f5f1e8;
+        font-family: Arial, Helvetica, sans-serif;
+      }
+      main {
+        display: grid;
+        grid-template-columns: minmax(320px, 1fr) minmax(320px, 1.25fr);
+        gap: 14px;
+        width: min(1360px, calc(100vw - 24px));
+        margin: 0 auto;
+        padding: 12px 0;
+      }
+      section {
+        min-height: calc(100vh - 24px);
+        border: 1px solid #353b45;
+        border-radius: 8px;
+        background: #181c23;
+        overflow: hidden;
+      }
+      .camera-panel {
+        display: grid;
+        grid-template-rows: auto 1fr auto;
+      }
+      header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        padding: 12px;
+        border-bottom: 1px solid #353b45;
+      }
+      h1, h2 {
+        margin: 0;
+        font-size: 16px;
+        letter-spacing: 0;
+      }
+      video {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        background: #07080b;
+        transform: scaleX(-1);
+      }
+      .glooby-panel {
+        position: relative;
+        display: grid;
+        place-items: center;
+        background: #6dbb48;
+        padding: 8px;
+      }
+      #glooby-canvas {
+        width: 100%;
+        height: auto;
+        aspect-ratio: 16 / 9;
+        background: #f8f6ee;
+      }
+      .controls {
+        display: grid;
+        gap: 10px;
+        padding: 12px;
+      }
+      .row {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+      button {
+        border: 1px solid #5c8d54;
+        border-radius: 6px;
+        padding: 9px 10px;
+        background: #223224;
+        color: #ecffe9;
+        cursor: pointer;
+        font-weight: 700;
+      }
+      button:hover { background: #2f472f; }
+      textarea {
+        width: 100%;
+        min-height: 84px;
+        border-radius: 6px;
+        border: 1px solid #353b45;
+        background: #0d1015;
+        color: #f5f1e8;
+        padding: 10px;
+        resize: vertical;
+      }
+      .status {
+        padding: 10px 12px;
+        border-top: 1px solid #353b45;
+        color: #bfc6d2;
+        font: 12px Consolas, monospace;
+        white-space: pre-wrap;
+      }
+      .pill {
+        padding: 5px 8px;
+        border-radius: 999px;
+        background: #252b35;
+        color: #bfc6d2;
+        font-size: 12px;
+      }
+      @media (max-width: 900px) {
+        main { grid-template-columns: 1fr; }
+        section { min-height: auto; }
+        video { height: 42vh; }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <section class="camera-panel">
+        <header>
+          <h1>Your Camera</h1>
+          <span class="pill" id="motion">motion: idle</span>
+        </header>
+        <video id="camera" autoplay playsinline muted></video>
+        <div class="controls">
+          <textarea id="input">Wait, do I still have a job?</textarea>
+          <div class="row">
+            <button id="start">Start Camera + Mic</button>
+            <button id="listen">Listen Once</button>
+            <button id="auto">Auto Listen</button>
+            <button id="send">Send Text</button>
+            <button id="stop">Stop</button>
+          </div>
+          <div class="row">
+            <button data-pose="idle">Idle</button>
+            <button data-pose="talking">Talking</button>
+            <button data-pose="confused">Confused</button>
+            <button data-pose="magnify">Magnify</button>
+            <button data-pose="chart">Chart</button>
+            <button data-pose="notepad">No</button>
+            <button data-pose="santa_hat">Santa</button>
+          </div>
+        </div>
+        <pre class="status" id="status">Ready. Click Start Camera + Mic.</pre>
+      </section>
+
+      <section class="glooby-panel">
+        <canvas id="glooby-canvas" width="1280" height="720"></canvas>
+      </section>
+    </main>
+
+    <canvas id="motion-canvas" width="160" height="90" hidden></canvas>
+    <script src="/glooby_fixed.js"></script>
+    <script type="module" src="/local.js"></script>
+  </body>
+</html>
